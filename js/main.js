@@ -96,6 +96,7 @@ function normalizeBaristaConfig(config, fileUrl) {
   const name = fileName.replace(/[_-]+/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase());
   const coffeeDose = Number(parameters.coffee_dose_g) || 15;
   const ratio = Number(parameters.water_target_g) / coffeeDose || Number(String(parameters.ratio || '').split(':').pop()) || 16.6;
+  const baseWater = Number(parameters.water_target_g) || (coffeeDose * ratio);
 
   return {
     id: config.recipe.id || fileName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
@@ -111,11 +112,17 @@ function normalizeBaristaConfig(config, fileUrl) {
         temperature_c: parameters.temperature_c,
         result_type: config.recipe.title || config.recipe.source || 'Coffee recipe',
         notes: [config.recipe.source, config.recipe.video_url].filter(Boolean).join(' · '),
-        steps: config.timeline.map(step => ({
-          time: step.timestamp || '0:00',
-          water: Number(step.pour_volume_g) > 0 ? String(step.cumulative_weight_g ?? step.pour_volume_g) : '',
-          text: [step.action, step.instruction].filter(Boolean).join(': ')
-        }))
+        steps: config.timeline.map(step => {
+          const stepWater = Number(step.cumulative_weight_g ?? step.pour_volume_g);
+          const water = Number(step.pour_volume_g) > 0
+            ? (baseWater > 0 && stepWater > 0 ? `{{scale:${stepWater}:${baseWater}}}` : String(step.cumulative_weight_g ?? step.pour_volume_g))
+            : '';
+          return {
+            time: step.timestamp || '0:00',
+            water,
+            text: [step.action, step.instruction].filter(Boolean).join(': ')
+          };
+        })
       }
     }
   };
@@ -1122,7 +1129,10 @@ function parseYamlTemplate(text, water) {
     .replaceAll('{{chunk_1}}', chunk)
     .replaceAll('{{chunk_2}}', chunk * 2)
     .replaceAll('{{chunk_3}}', chunk * 3)
-    .replaceAll('{{chunk_4}}', chunk * 4);
+    .replaceAll('{{chunk_4}}', chunk * 4)
+    .replace(/\{\{scale:(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)\}\}/g, (_, val, base) =>
+      Number(base) > 0 ? Math.round(w * (Number(val) / Number(base))) : 0
+    );
 }
 
 function calculateRecipe() {

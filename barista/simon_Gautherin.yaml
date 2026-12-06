@@ -18,17 +18,17 @@ timeline:
     action: "First Pour"
     pour_volume_g: 70
     cumulative_weight_g: 70
-    instruction: "Pour 70g of water. Because the grind is so coarse, we are using a shorter 1:14 ratio to preserve concentration and strength."
+    instruction: "Pour {{scale:70:210}}g of water. Because the grind is so coarse, we are using a shorter 1:14 ratio to preserve concentration and strength."
   - timestamp: "1:00"
     action: "Second Pour"
     pour_volume_g: 70
     cumulative_weight_g: 140
-    instruction: "Pour another 70g of water. Keep your water temperature strictly at 90°C (never above 92°C)."
+    instruction: "Pour another {{scale:70:210}}g of water. Keep your water temperature strictly at 90°C (never above 92°C)."
   - timestamp: "2:00"
     action: "Third Pour"
     pour_volume_g: 70
     cumulative_weight_g: 210
-    instruction: "Pour the final 70g of water to reach your target yield of 210g."
+    instruction: "Pour the final {{scale:70:210}}g of water to reach your target yield of {{water}}g."
   - timestamp: "3:00"
     action: "Drawdown Complete"
     pour_volume_g: 0
